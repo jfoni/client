@@ -1,22 +1,26 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
-  --color-almond: #FAF8F5;
-  --color-surface: #F4F1EC;
-  --color-olive: #484A36;
-  --color-olive-hover: #383A29;
-  --color-ink: #2C2D22;
-  --color-muted: #6E6F5E;
-  --color-border-soft: #E5E0D8;
+  --color-almond: #C7D2DD;
+  --color-surface: #DCE4EC;
+  --color-olive: #342626;
+  --color-olive-hover: #231919;
+  --color-ink: #342626;
+  --color-muted: #5A5458;
+  --color-border-soft: #B2C0CE;
 }
 
-body {
-  background-color: #FAF8F5;
-  color: #2C2D22;
-  font-family: system-ui, -apple-system, sans-serif;
-}
+@layer base {
+  body {
+    background-color: #C7D2DD;
+    color: #342626;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
 
-.dark body {
-  background-color: #161712;
-  color: #FAF8F5;
+  .dark body {
+    background-color: #1A1414;
+    color: #C7D2DD;
+  }
 }
