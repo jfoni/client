@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import ArtworkOwnerActions from "@/components/ArtworkOwnerActions";
 
 async function getArtwork(id) {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -68,14 +69,10 @@ export default async function ArtworkDetailsPage({ params }) {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-3 pt-4">
-            <Link
-              href={`/artworks/${artwork._id}/edit`}
-              className="rounded-lg border border-[#484A36] px-4 py-2 text-sm font-medium text-[#484A36]"
-            >
-              Edit Artwork
-            </Link>
-          </div>
+          <ArtworkOwnerActions
+            artworkId={artwork._id}
+            artistId={artwork.artist?._id || artwork.artist}
+          />
         </div>
       </div>
     </main>
