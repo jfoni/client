@@ -15,7 +15,7 @@ export default function ArtworkPurchaseBox({ artwork, onPurchased }) {
   const [error, setError] = useState("");
 
   const artistId = artwork.artist?._id || artwork.artist;
-  const isOwner = user && String(user._id) === String(artistId);
+  const isOwner = Boolean(user && artistId && String(user._id) === String(artistId));
   const isSold = artwork.status === "sold";
 
   useEffect(() => {
@@ -44,7 +44,9 @@ export default function ArtworkPurchaseBox({ artwork, onPurchased }) {
         .then(async (res) => {
           const data = await res.json();
           if (!res.ok) throw new Error(data?.message || "Verification failed");
-          setStatusMessage("Payment successful! Receipt sent to your email.");
+          setStatusMessage(
+            "Payment verified! Your purchase history has been updated."
+          );
           onPurchased?.(data.transaction);
           router.replace(`/artworks/${artwork._id}`, { scroll: false });
           router.refresh();
@@ -54,6 +56,7 @@ export default function ArtworkPurchaseBox({ artwork, onPurchased }) {
   }, [searchParams, user, token, artwork._id, onPurchased, router]);
 
   const handleBuy = async () => {
+    if (isOwner || isSold) return;
     setError("");
     setStatusMessage("");
 
@@ -80,9 +83,7 @@ export default function ArtworkPurchaseBox({ artwork, onPurchased }) {
 
       const data = await res.json();
       if (!res.ok) throw new Error(data?.message || "Unable to start checkout");
-      if (data.url) {
-        window.location.href = data.url;
-      }
+      if (data.url) window.location.href = data.url;
     } catch (err) {
       setError(err.message);
     } finally {
@@ -94,9 +95,9 @@ export default function ArtworkPurchaseBox({ artwork, onPurchased }) {
     <div className="space-y-3 rounded-xl border border-border-soft bg-almond/50 p-4 dark:border-[#3D2E2E] dark:bg-[#1A1414]">
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium uppercase tracking-wide text-muted dark:text-[#A8B4C0]">
-          Original Price
+          Price
         </span>
-        <span className="text-xl font-bold text-olive dark:text-almond">
+        <span className="text-2xl font-bold text-olive dark:text-almond">
           ${Number(artwork.price).toFixed(2)}
         </span>
       </div>
@@ -120,25 +121,25 @@ export default function ArtworkPurchaseBox({ artwork, onPurchased }) {
         >
           Sold Out
         </button>
-      ) : isOwner ? (
-        <p className="text-xs text-muted dark:text-[#A8B4C0]">
-          This is your own listing.
-        </p>
       ) : !user ? (
         <Link
           href={`/login?redirect=${encodeURIComponent(`/artworks/${artwork._id}`)}`}
           className="block w-full rounded-lg bg-olive px-4 py-2.5 text-center text-sm font-medium text-almond transition hover:bg-olive-hover"
         >
-          Sign in to Buy with Stripe
+          Sign in to Purchase
         </Link>
       ) : (
         <button
           type="button"
-          disabled={submitting}
+          disabled={isOwner || submitting}
           onClick={handleBuy}
-          className="w-full rounded-lg bg-olive px-4 py-2.5 text-sm font-medium text-almond transition hover:bg-olive-hover disabled:opacity-60"
+          className="w-full rounded-lg bg-olive px-4 py-2.5 text-sm font-medium text-almond transition hover:bg-olive-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {submitting ? "Redirecting to Stripe..." : "Buy Now with Stripe"}
+          {isOwner
+            ? "You Own This Artwork"
+            : submitting
+            ? "Redirecting to Stripe..."
+            : "Purchase with Stripe"}
         </button>
       )}
     </div>
