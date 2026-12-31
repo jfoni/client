@@ -8,6 +8,8 @@ const API = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
 ).replace(/\/+$/, "");
 
+const IMGBB_KEY = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
+
 function getToken(propToken) {
   if (propToken) return propToken;
   if (typeof window === "undefined") return "";
@@ -22,6 +24,7 @@ export default function ProfileSettingsPanel() {
   const { user, token, setUser } = useAuth() || {};
   const [name, setName] = useState("");
   const [avatar, setAvatar] = useState("");
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
 
   const [currentPassword, setCurrentPassword] = useState("");
@@ -34,6 +37,33 @@ export default function ProfileSettingsPanel() {
       setAvatar(user.avatar || "");
     }
   }, [user]);
+
+  const handleAvatarUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!IMGBB_KEY) {
+      toast.error("NEXT_PUBLIC_IMGBB_API_KEY missing in .env.local");
+      return;
+    }
+
+    setUploadingAvatar(true);
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+      const res = await fetch(
+        `https://api.imgbb.com/1/upload?key=${IMGBB_KEY}`,
+        { method: "POST", body: formData }
+      );
+      const data = await res.json();
+      if (!data?.success) throw new Error("imgBB upload failed");
+      setAvatar(data.data.url);
+      toast.success("Avatar uploaded! Click Save Profile to apply.");
+    } catch (err) {
+      toast.error(err.message || "Failed to upload image");
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
 
   const handleProfileSave = async (e) => {
     e.preventDefault();
@@ -106,7 +136,21 @@ export default function ProfileSettingsPanel() {
         </div>
         <div>
           <label className="mb-1 block text-xs font-medium">
-            Avatar URL (imgBB)
+            Upload Profile Picture (imgBB)
+          </label>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleAvatarUpload}
+            className="block w-full text-xs text-[#54626f] file:mr-3 file:rounded-lg file:border-0 file:bg-[#484A36] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-[#FAF8F5]"
+          />
+          {uploadingAvatar && (
+            <p className="mt-1 text-xs text-[#54626f]">Uploading to imgBB...</p>
+          )}
+        </div>
+        <div>
+          <label className="mb-1 block text-xs font-medium">
+            Or Avatar URL (imgBB)
           </label>
           <input
             value={avatar}
@@ -117,7 +161,7 @@ export default function ProfileSettingsPanel() {
         </div>
         <button
           type="submit"
-          disabled={savingProfile}
+          disabled={savingProfile || uploadingAvatar}
           className="rounded-lg bg-[#484A36] px-4 py-2 text-sm font-medium text-[#FAF8F5] disabled:opacity-60"
         >
           {savingProfile ? "Saving..." : "Save Profile"}

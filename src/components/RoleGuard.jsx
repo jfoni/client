@@ -1,23 +1,29 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 
-export default function RoleGuard({ allowedRoles = ["artist", "admin"], children }) {
+export default function RoleGuard({
+  allowedRoles = ["artist", "admin"],
+  fallbackHref = "/dashboard/user",
+  children,
+}) {
   const { user, loading } = useAuth() || {};
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     if (loading) return;
     if (!user) {
-      router.replace("/login");
+      if (pathname !== "/login") router.replace("/login");
       return;
     }
     if (!allowedRoles.includes(user.role)) {
-      router.replace("/artworks");
+      const target = user.role === "user" ? "/dashboard/user" : fallbackHref;
+      if (pathname !== target) router.replace(target);
     }
-  }, [user, loading, allowedRoles, router]);
+  }, [user, loading, allowedRoles, fallbackHref, pathname, router]);
 
   if (loading) {
     return (
