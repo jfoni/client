@@ -1,27 +1,32 @@
+import { Suspense } from "react";
 import ArtworkDetailsClient from "@/components/ArtworkDetailsClient";
 
-async function getInitialArtwork(id) {
-  const baseUrl = (
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
-  ).replace(/\/+$/, "");
-
-  try {
-    const res = await fetch(`${baseUrl}/api/artworks/${id}`, {
-      cache: "no-store",
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data?.artwork || null;
-  } catch {
-    return null;
-  }
+function DetailsFallback() {
+  return (
+    <main className="mx-auto max-w-5xl space-y-6 px-4 py-10">
+      <div className="h-5 w-32 animate-pulse rounded bg-surface dark:bg-[#241B1B]" />
+      <div className="grid gap-8 rounded-2xl border border-border-soft bg-surface p-6 dark:border-[#3D2E2E] dark:bg-[#241B1B] md:grid-cols-2">
+        <div className="aspect-[4/3] w-full animate-pulse rounded-xl bg-almond dark:bg-[#1A1414]" />
+        <div className="space-y-4">
+          <div className="h-6 w-28 animate-pulse rounded-full bg-almond dark:bg-[#1A1414]" />
+          <div className="h-9 w-3/4 animate-pulse rounded bg-almond dark:bg-[#1A1414]" />
+          <div className="h-4 w-1/2 animate-pulse rounded bg-almond dark:bg-[#1A1414]" />
+          <div className="h-28 w-full animate-pulse rounded bg-almond dark:bg-[#1A1414]" />
+        </div>
+      </div>
+    </main>
+  );
 }
 
-export default async function ArtworkDetailsPage({ params }) {
+async function ArtworkDetailsLoader({ params }) {
   const { id } = await params;
-  const initialArtwork = await getInitialArtwork(id);
+  return <ArtworkDetailsClient artworkId={id} initialArtwork={null} />;
+}
 
+export default function ArtworkDetailsPage({ params }) {
   return (
-    <ArtworkDetailsClient artworkId={id} initialArtwork={initialArtwork} />
+    <Suspense fallback={<DetailsFallback />}>
+      <ArtworkDetailsLoader params={params} />
+    </Suspense>
   );
 }

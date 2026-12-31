@@ -12,6 +12,16 @@ const CATEGORIES = [
   "Other",
 ];
 
+function resolveToken(propToken) {
+  if (propToken) return propToken;
+  if (typeof window === "undefined") return "";
+  return (
+    localStorage.getItem("token") ||
+    localStorage.getItem("arthub_token") ||
+    ""
+  );
+}
+
 export default function ArtworkForm({
   initialData = null,
   token,
@@ -64,16 +74,20 @@ export default function ArtworkForm({
 
     setSubmitting(true);
     try {
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+      const baseUrl = (
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
+      ).replace(/\/+$/, "");
       const endpoint = isEdit
         ? `${baseUrl}/api/artworks/${initialData._id}`
         : `${baseUrl}/api/artworks`;
+
+      const authToken = resolveToken(token);
 
       const res = await fetch(endpoint, {
         method: isEdit ? "PATCH" : "POST",
         headers: {
           "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
         },
         credentials: "include",
         body: JSON.stringify({

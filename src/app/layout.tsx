@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -41,14 +42,20 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-screen flex flex-col bg-almond text-ink antialiased dark:bg-[#161712] dark:text-almond"
       >
-                <ThemeProvider
+        <ThemeProvider
           attribute="class"
           defaultTheme="light"
           enableSystem={false}
           disableTransitionOnChange
         >
           <AuthProvider>
-            <Navbar />
+            <Suspense
+              fallback={
+                <div className="h-16 w-full border-b border-border-soft bg-surface dark:bg-[#241B1B]" />
+              }
+            >
+              <Navbar />
+            </Suspense>
             <main className="flex-1">{children}</main>
             <Footer />
             <Toaster position="top-right" richColors />
