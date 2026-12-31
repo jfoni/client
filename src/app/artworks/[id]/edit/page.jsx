@@ -17,7 +17,9 @@ function EditArtworkContent() {
 
   useEffect(() => {
     if (!id || !user) return;
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+    const baseUrl = (
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
+    ).replace(/\/+$/, "");
 
     fetch(`${baseUrl}/api/artworks/${id}`, { credentials: "include" })
       .then((res) => (res.ok ? res.json() : null))
@@ -42,7 +44,7 @@ function EditArtworkContent() {
 
   if (loading) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-10 text-sm text-[#54626f]">
+      <main className="mx-auto max-w-3xl px-4 py-10 text-sm text-muted dark:text-[#A8B4C0]">
         Loading artwork...
       </main>
     );
@@ -50,7 +52,7 @@ function EditArtworkContent() {
 
   if (forbidden) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-10 text-sm text-red-700">
+      <main className="mx-auto max-w-3xl px-4 py-10 text-sm text-red-700 dark:text-red-400">
         You do not have permission to edit this artwork.
       </main>
     );
@@ -58,7 +60,7 @@ function EditArtworkContent() {
 
   if (!artwork) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-10 text-sm text-[#54626f]">
+      <main className="mx-auto max-w-3xl px-4 py-10 text-sm text-muted dark:text-[#A8B4C0]">
         Artwork not found.
       </main>
     );
